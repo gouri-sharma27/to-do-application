@@ -8,6 +8,7 @@ from flask_jwt_extended import JWTManager
 
 from app.database import db, setup_database
 from app.routes.admin import admin_bp
+from app.routes.ai import ai_bp
 from app.routes.auth import auth_bp
 from app.routes.dashboard import dashboard_bp
 from app.routes.tasks import tasks_bp
@@ -53,6 +54,7 @@ def create_app(test_config=None):
     app.register_blueprint(tasks_bp, url_prefix="/api/tasks")
     app.register_blueprint(dashboard_bp, url_prefix="/api/dashboard")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
+    app.register_blueprint(ai_bp, url_prefix="/api/ai")
 
     with app.app_context():
         setup_database()

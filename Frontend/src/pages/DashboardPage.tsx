@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useOutletContext, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTasks, useDashboardStats } from '../hooks/useTasks';
@@ -6,6 +6,7 @@ import { StatCard } from '../components/dashboard/StatCard';
 import { ProductivityChart } from '../components/dashboard/ProductivityChart';
 import { UpcomingTasks } from '../components/dashboard/UpcomingTasks';
 import { Button } from '../components/ui/Button';
+import { AIDailyPlanner } from '../components/planner/AIDailyPlanner';
 import { AppLayoutContextType } from '../components/layout/AppLayout';
 import {
   Plus,
@@ -15,6 +16,7 @@ import {
   ListTodo,
   Sparkles,
   ArrowRight,
+  LayoutDashboard,
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -22,6 +24,7 @@ export const DashboardPage: React.FC = () => {
   const { openCreateModal, openDetailModal, handleToggleStatus } =
     useOutletContext<AppLayoutContextType>();
 
+  const [view, setView] = useState<'overview' | 'planner'>('overview');
   const { data: tasks = [] } = useTasks();
   const { data: stats } = useDashboardStats();
 
@@ -83,51 +86,78 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Dynamic Statistics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Tasks"
-          value={total}
-          subtitle="All active & completed items"
-          icon={<ListTodo className="w-5 h-5" />}
-          colorVariant="indigo"
-          trend={{ value: `${total} tasks`, isPositive: true }}
-        />
-        <StatCard
-          title="Pending"
-          value={pending}
-          subtitle="Awaiting kickoff"
-          icon={<Clock className="w-5 h-5" />}
-          colorVariant="amber"
-          trend={{ value: `${Math.round((pending / (total || 1)) * 100)}% of total` }}
-        />
-        <StatCard
-          title="In Progress"
-          value={inProgress}
-          subtitle="Actively being worked on"
-          icon={<PlayCircle className="w-5 h-5" />}
-          colorVariant="blue"
-          trend={{ value: 'Underway' }}
-        />
-        <StatCard
-          title="Completed"
-          value={completed}
-          subtitle={`${completionRate}% overall completion`}
-          icon={<CheckCircle2 className="w-5 h-5" />}
-          colorVariant="emerald"
-          trend={{ value: `${completionRate}% done`, isPositive: true }}
-        />
+      {/* View switch: Overview | AI Daily Planner */}
+      <div className="flex justify-end">
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+          {([
+            { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
+            { id: 'planner', label: 'AI Daily Planner', icon: <Sparkles className="w-3.5 h-3.5" /> },
+          ] as const).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setView(tab.id)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${view === tab.id ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Interactive Charts: Weekly Velocity & Status Distribution */}
-      <ProductivityChart tasks={tasks} />
+      {view === 'planner' ? (
+        <AIDailyPlanner />
+      ) : (
+        <>
+          {/* Dynamic Statistics Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard
+              title="Total Tasks"
+              value={total}
+              subtitle="All active & completed items"
+              icon={<ListTodo className="w-5 h-5" />}
+              colorVariant="indigo"
+              trend={{ value: `${total} tasks`, isPositive: true }}
+            />
+            <StatCard
+              title="Pending"
+              value={pending}
+              subtitle="Awaiting kickoff"
+              icon={<Clock className="w-5 h-5" />}
+              colorVariant="amber"
+              trend={{ value: `${Math.round((pending / (total || 1)) * 100)}% of total` }}
+            />
+            <StatCard
+              title="In Progress"
+              value={inProgress}
+              subtitle="Actively being worked on"
+              icon={<PlayCircle className="w-5 h-5" />}
+              colorVariant="blue"
+              trend={{ value: 'Underway' }}
+            />
+            <StatCard
+              title="Completed"
+              value={completed}
+              subtitle={`${completionRate}% overall completion`}
+              icon={<CheckCircle2 className="w-5 h-5" />}
+              colorVariant="emerald"
+              trend={{ value: `${completionRate}% done`, isPositive: true }}
+            />
+          </div>
 
-      {/* Today's Focus & Upcoming Deadlines */}
-      <UpcomingTasks
-        tasks={tasks}
-        onToggleStatus={handleToggleStatus}
-        onViewTask={openDetailModal}
-      />
+          {/* Interactive Charts: Weekly Velocity & Status Distribution */}
+          <ProductivityChart tasks={tasks} />
+
+          {/* Today's Focus & Upcoming Deadlines */}
+          <UpcomingTasks
+            tasks={tasks}
+            onToggleStatus={handleToggleStatus}
+            onViewTask={openDetailModal}
+          />
+        </>
+      )}
     </div>
   );
 };

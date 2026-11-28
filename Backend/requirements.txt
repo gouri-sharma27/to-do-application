@@ -7,4 +7,5 @@ Flask-JWT-Extended==4.7.4
 Flask-CORS==6.0.5
 marshmallow==4.3.1
 python-dotenv==1.2.4
+requests>=2.31
 pytest>=8,<10
